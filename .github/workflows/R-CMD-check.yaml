@@ -19,11 +19,17 @@ jobs:
       fail-fast: false
       matrix:
         config:
+          # release and devel on each OS, so a new R or toolchain breaks here
+          # before it breaks ANTsRCore
           - {os: windows-latest, r: 'release'}
-          - {os: macOS-latest, r: 'release'}
+          - {os: windows-latest, r: 'devel'}
+          - {os: macos-latest, r: 'release'}
+          - {os: macos-latest, r: 'devel'}
+          # ubuntu-latest is GCC 15; needs the <cstdint> backport in configure (#79)
           - {os: ubuntu-latest, r: 'release'}
+          - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release'}
+          # older GCC
           - {os: ubuntu-22.04, r: 'release', rspm: "https://packagemanager.rstudio.com/cran/__linux__/jammy/latest"}
-          # GCC 15; needs the <cstdint> backport in configure (#79)
 
     env:
       R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
@@ -35,6 +41,8 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: ${{ matrix.config.r }}
+          # lets devel on Linux get RSPM binaries, which are built for release
+          http-user-agent: ${{ matrix.config.http-user-agent }}
 
       - uses: r-lib/actions/setup-pandoc@v2
 
