@@ -1,14 +1,9 @@
-#!/usr/bin/env bash
+#!/bin/sh
 
 CXX_STD=CXX17
-JTHREADS=4
-if [[ `uname` == 'Darwin' ]] ; then
-  CMAKE_BUILD_TYPE=Release
-fi
-if [[ $TRAVIS -eq true ]] ; then
-  CMAKE_BUILD_TYPE=Release
-  JTHREADS=2
-fi
+# The old bash test [[ $TRAVIS -eq true ]] was always true, so ITK has always
+# been built as Release here; keep that explicitly.
+CMAKE_BUILD_TYPE=Release
 # Build ITK with 2 jobs (CRAN's limit) unless MAKEFLAGS asks for more,
 # e.g. MAKEFLAGS=-j8 R CMD INSTALL ITKR
 make_jobs=`echo " ${MAKEFLAGS}" | sed -n -e 's/.*--jobs[= ]*\([0-9][0-9]*\).*/\1/p' -e 's/.* -*[a-zA-Z]*j *\([0-9][0-9]*\).*/\1/p' | head -n 1`
@@ -22,8 +17,8 @@ itkgit=https://github.com/InsightSoftwareConsortium/ITK
 itktag=18d89fd6538769ac83d8e21ba0e10593c6c68751 # March 18, 2026, ANTs main's ITK 6 pin
 # if there is a directory but no git,
 # remove it
-if [[ -d itks ]]; then
-	if [[ ! -d itks/.git ]]; then
+if [ -d itks ]; then
+	if [ ! -d itks/.git ]; then
 		rm -rf itks/
 	fi
 fi
@@ -43,11 +38,11 @@ if [ -z "${git_exe}" ]; then
 	cd itks
 else
 	# if no directory, clone it
-	if [[ ! -d itks ]]; then
+	if [ ! -d itks ]; then
 	    git clone $itkgit itks
 	fi
 	cd itks
-	if [[ -d .git ]]; then
+	if [ -d .git ]; then
 	    git checkout master;
 	    git checkout $itktag
 	fi
@@ -79,7 +74,7 @@ if [ -f "${h5floatfile}" ] && ! grep -q 'define FE_INVALID' "${h5floatfile}"; th
 fi
 
 cd ../
-if [[ ! -d ../data/ ]] ; then
+if [ ! -d ../data/ ] ; then
   mkdir -p ../data
 fi
 echo "Dependency;GitTag" > ../data/softwareVersions.csv
@@ -90,13 +85,13 @@ cd itkb
 compcflags=" -fPIC -O2 -Wno-c++11-long-long "
 compcxxflags=" ${compcflags} "
 osx_sysroot=""
-if [[ `uname` == 'Darwin' ]] ; then
+if [ "`uname`" = 'Darwin' ] ; then
     osx_sysroot=$(xcrun --sdk macosx --show-sdk-path)
 fi
 cmaker=`${R_HOME}/bin/Rscript -e "x=Sys.which('cmake'); cat(x)"`
-if [[ -z "${cmaker}" ]]; then
+if [ -z "${cmaker}" ]; then
 	res=`${R_HOME}/bin/Rscript -e "cat(('cmaker' %in% installed.packages())*1)"`
-	if [[ $res -eq 0 ]];
+	if [ "$res" -eq 0 ];
 		then
 	    git clone https://github.com/stnava/cmaker ;
 	    R CMD INSTALL cmaker ;
