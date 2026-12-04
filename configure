@@ -19,7 +19,7 @@ echo "building ITK with ${make_jobs} jobs"
 cd ./src
 sed "s/@MAKE_JOBS@/${make_jobs}/" Makevars.in > Makevars
 itkgit=https://github.com/InsightSoftwareConsortium/ITK
-itktag=20edc269b1d9bf9ff27a34db40a438b1b3044f3c # April 28, 2025
+itktag=18d89fd6538769ac83d8e21ba0e10593c6c68751 # March 18, 2026, ANTs main's ITK 6 pin
 # if there is a directory but no git,
 # remove it
 if [[ -d itks ]]; then
