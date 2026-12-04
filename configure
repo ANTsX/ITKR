@@ -110,12 +110,14 @@ fi
 # so ITK sees the Emscripten toolchain (EMSCRIPTEN set, node for try_run)
 # instead of configuring for the Linux host. webR links everything as a side
 # module, which breaks executables, so skip ITK's test driver program.
+# Emscripten has no shared libraries, so VXL's try_compile of a SHARED test
+# library fails configure; preset its result (we already build with -fPIC).
 wasm_flags=""
 case "${CC}" in
   *emcc*)
     echo "building ITK for WebAssembly with emcmake"
     cmaker="emcmake ${cmaker}"
-    wasm_flags="-DDO_NOT_BUILD_ITK_TEST_DRIVER:BOOL=ON"
+    wasm_flags="-DDO_NOT_BUILD_ITK_TEST_DRIVER:BOOL=ON -DVXL_PIC_COMPATIBLE:INTERNAL=1"
     ;;
 esac
 
@@ -149,6 +151,11 @@ ${cmaker} \
     -D ITKGroup_IO=ON \
     -D ITKGroup_Numerics=ON \
     -D ITKGroup_Registration=ON \
-    -D ITKGroup_Segmentation=ON ../itks/
+    -D ITKGroup_Segmentation=ON ../itks/ || {
+    # stop here so the real cmake error is the last thing in the log,
+    # not a confusing "no makefile found" from make
+    echo "ITK cmake configure failed" >&2
+    exit 1
+}
 cd ../
     # -DModule_ITKDCMTK:BOOL=ON \
